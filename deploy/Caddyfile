@@ -36,6 +36,8 @@
 		root * /srv/current
 		@assets path /_assets/*
 		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@files path *.webp *.avif *.png *.jpg *.jpeg *.svg *.ico *.mp3 *.ogg *.woff2
+		header @files Cache-Control "public, max-age=86400"
 		file_server
 	}
 
