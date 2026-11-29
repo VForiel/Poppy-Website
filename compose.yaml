@@ -1,0 +1,39 @@
+# Production sur VPS1 (~/Poppy-Website). Le reverse proxy partagé (~/reverse-proxy, site philippine.caddy) joint le
+# conteneur « poppy » par le réseau « proxy ».
+#   poppy        Caddy : le site statique construit par GitHub Actions (www/current), les médias téléversés
+#                (/media/) et le relais vers Django pour /gestion/ et /api/content/
+#   poppy-cms    Django : administration du contenu et export JSON lu au build
+# Déploiement : .github/workflows/deploy-vps.yml → ~/deploy/deploy.sh poppy backend|site → deploy/install.sh
+name: poppy
+
+services:
+  cms:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: poppy-cms
+    container_name: poppy-cms
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - data:/data
+    networks: [proxy]
+    mem_limit: 256m
+
+  web:
+    image: caddy:2-alpine
+    container_name: poppy
+    restart: unless-stopped
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./www:/srv:ro
+      - data:/data:ro
+    networks: [proxy]
+    mem_limit: 64m
+
+volumes:
+  data:
+
+networks:
+  proxy:
+    external: true

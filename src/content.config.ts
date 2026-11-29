@@ -1,5 +1,5 @@
 import { defineCollection } from "astro:content";
-import { glob } from "astro/loaders";
+import { cms } from "./utils/cms-loader";
 import { z } from "astro/zod";
 
 const partialDate = z.preprocess((val) => {
@@ -9,7 +9,7 @@ const partialDate = z.preprocess((val) => {
 }, z.string());
 
 const projectsCollection = defineCollection({
-    loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+    loader: cms('projects', '**/*.md'),
     schema: z.object({
         locale: z.enum(['fr', 'en']).default('fr'),
         title: z.string(),
@@ -24,7 +24,7 @@ const projectsCollection = defineCollection({
 });
 
 const servicesCollection = defineCollection({
-    loader: glob({ pattern: '**/*.md', base: './src/content/services' }),
+    loader: cms('services', '**/*.md'),
     schema: z.object({
         locale: z.enum(['fr', 'en']).default('fr'),
         title: z.string(),

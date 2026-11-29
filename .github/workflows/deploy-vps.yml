@@ -1,0 +1,85 @@
+# Site sur VPS1 : backend Django (contenu) + site statique Astro construit ici avec le contenu de Django.
+#   push / lancement manuel : tests, mise à jour du backend, puis reconstruction du site
+#   content-changed         : envoyé par Django après une modification dans l'admin (si un jeton est réglé)
+#   toutes les 30 minutes   : reconstruction seulement si l'empreinte du contenu a changé
+# Variables du dépôt : CONTENT_API (ex. https://philippine.villard.pro/api/content) et SITE_URL.
+# La clé DEPLOY_SSH_KEY ne peut que lancer ~/deploy/gate.sh poppy sur VPS1 ; VPS1_KNOWN_HOSTS épingle l'hôte.
+# repository_dispatch et schedule ne partent que de la branche par défaut du dépôt.
+name: Deploy to VPS1
+
+on:
+  push:
+    branches: [main, django-backend]
+  repository_dispatch:
+    types: [content-changed]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CONTENT_API: ${{ vars.CONTENT_API }}
+  SITE_URL: ${{ vars.SITE_URL }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Backend tests
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        working-directory: backend
+        run: |
+          pip install -q -r requirements.txt
+          python manage.py test -v1
+
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS1_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Update backend
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes ubuntu@152.228.240.129 backend
+
+      - name: Content version
+        id: content
+        run: |
+          version=$(curl -fsS --retry 5 --retry-all-errors "$CONTENT_API/version/")
+          online=$(curl -fsS "$SITE_URL/content-version.txt" || true)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = schedule ] && [ "$version" = "$online" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "contenu inchangé ($version)"
+          fi
+
+      - uses: actions/setup-node@v5
+        if: steps.content.outputs.skip != 'true'
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Build
+        if: steps.content.outputs.skip != 'true'
+        run: |
+          npm ci
+          npm run build
+          echo "${{ steps.content.outputs.version }}" > dist/content-version.txt
+
+      - name: Publish site
+        if: steps.content.outputs.skip != 'true'
+        run: tar -C dist -cz . | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes ubuntu@152.228.240.129 site

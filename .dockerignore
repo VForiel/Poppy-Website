@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.git
+www
+.env
+backend/db.sqlite3
+backend/media
+backend/staticfiles
+**/__pycache__
