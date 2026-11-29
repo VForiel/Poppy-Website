@@ -12,7 +12,7 @@ COPY backend/ .
 # Contenu Markdown/YAML d'avant Django : importé dans une base neuve au premier démarrage
 COPY src/content/ seed/
 RUN DJANGO_SECRET_KEY=build python manage.py collectstatic --no-input -v0 \
-    && useradd --uid 1000 --no-create-home app && mkdir -p /data/media && chown -R app /data
+    && useradd --uid 1000 --create-home app && mkdir -p /data/media && chown -R app /data
 USER app
 
 VOLUME /data
