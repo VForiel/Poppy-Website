@@ -11,6 +11,8 @@ case "${1:-}" in
         test -f .env || { echo ".env manquant (voir backend/.env.example)" >&2; exit 1; }
         mkdir -p www/releases
         docker compose up -d --build --remove-orphans
+        # Le Caddyfile est monté seul : git le remplace par un nouveau fichier, Caddy doit être relancé pour le voir
+        docker compose restart web
         docker builder prune -f >/dev/null
         ;;
     site)
