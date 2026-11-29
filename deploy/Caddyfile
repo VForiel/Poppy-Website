@@ -1,6 +1,10 @@
 # Serveur du site dans le conteneur « poppy » (TLS et en-têtes de sécurité : reverse proxy de VPS1).
 {
 	admin off
+	# Aucun journal : ni visites ni adresses IP gardées (voir la page Confidentialité)
+	log {
+		output discard
+	}
 	auto_https off
 	servers {
 		# Le reverse proxy de VPS1 transmet le protocole (https) et l'IP du visiteur à Django
@@ -22,7 +26,7 @@
 
 	# Images téléversées depuis l'admin
 	handle_path /media/* {
-		root * /data/media
+		root * /cms/media
 		header Cache-Control "public, max-age=3600"
 		file_server
 	}

@@ -27,7 +27,9 @@ services:
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./www:/srv:ro
-      - data:/data:ro
+      # Pas sur /data : c'est le dossier de Caddy, et le volume doit être créé par Django (propriétaire app)
+      - data:/cms:ro
+    depends_on: [cms]
     networks: [proxy]
     mem_limit: 64m
 
