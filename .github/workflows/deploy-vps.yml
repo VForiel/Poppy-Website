@@ -1,6 +1,7 @@
 # Site sur VPS1 : backend Django (contenu) + site statique Astro construit ici avec le contenu de Django.
 #   push / lancement manuel : tests, mise à jour du backend, puis reconstruction du site
-#   content-changed         : envoyé par Django après une modification dans l'admin (si un jeton est réglé)
+#   content-changed         : lancement envoyé par Django après une modification dans l'admin (si un jeton est réglé),
+#                             reconstruction du site seulement
 #   toutes les 30 minutes   : reconstruction seulement si l'empreinte du contenu a changé
 # Variables du dépôt : CONTENT_API (ex. https://philippine.villard.pro/api/content) et SITE_URL.
 # La clé DEPLOY_SSH_KEY ne peut que lancer ~/deploy/gate.sh poppy sur VPS1 ; VPS1_KNOWN_HOSTS épingle l'hôte.
@@ -15,6 +16,10 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      reason:
+        description: "content-changed : reconstruire le site sans toucher au backend"
+        default: manual
 
 concurrency:
   group: deploy-vps
@@ -37,7 +42,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Backend tests
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.reason != 'content-changed')
         working-directory: backend
         run: |
           pip install -q -r requirements.txt
@@ -53,7 +58,7 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
       - name: Update backend
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.reason != 'content-changed')
         run: ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes ubuntu@152.228.240.129 backend
 
       - name: Content version

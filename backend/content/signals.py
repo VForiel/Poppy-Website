@@ -25,8 +25,9 @@ def dispatch_rebuild():
     if not (settings.GITHUB_REPOSITORY and settings.GITHUB_DISPATCH_TOKEN):
         return False
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{settings.GITHUB_REPOSITORY}/dispatches",
-        data=json.dumps({"event_type": "content-changed"}).encode(),
+        # workflow_dispatch : le jeton n'a besoin que du droit « Actions », pas d'écrire dans le dépôt
+        f"https://api.github.com/repos/{settings.GITHUB_REPOSITORY}/actions/workflows/deploy-vps.yml/dispatches",
+        data=json.dumps({"ref": "main", "inputs": {"reason": "content-changed"}}).encode(),
         headers={
             "Authorization": f"Bearer {settings.GITHUB_DISPATCH_TOKEN}",
             "Accept": "application/vnd.github+json",
