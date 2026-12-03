@@ -1,0 +1,258 @@
+{% extends "admin/base_site.html" %}
+{% load stats_tags static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'stats/stats.css' %}">{% endblock %}
+
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Accueil</a> › Statistiques</div>{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="g-stats">
+<header class="g-head">
+  <div>
+    <h1>Statistiques</h1>
+    <p class="g-muted">Pages vues sur le site public : quand, combien de temps, d'où et depuis quel site. Une page n'est comptée que si le navigateur l'a affichée au moins une seconde (les robots qui ne lancent pas JavaScript ne le font pas) ; les navigateurs qui demandent à ne pas être suivis (« Do Not Track », GPC) ne sont pas comptés. Adresses IP tronquées, sans cookie, conservé {{ retention }} jours.</p>
+  </div>
+  <div class="g-head-actions">
+    <a class="btn btn-ghost" href="?{% if query %}{{ query }}&amp;{% endif %}format=csv" title="Toutes les visites filtrées, pour Excel ou LibreOffice">↓ CSV</a>
+    <a class="btn btn-ghost" href="?{% if query %}{{ query }}&amp;{% endif %}format=txt" title="Toutes les visites filtrées, une ligne chacune">↓ Texte</a>
+  </div>
+</header>
+
+<form class="g-panel g-journal-filters" method="get">
+  <label>Période
+    <select name="periode">
+      {% for code, label in periods %}<option value="{{ code }}"{% if values.periode == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      {% if not values.periode %}<option value="" selected>{% if values.du or values.au %}Dates choisies{% else %}Tout{% endif %}</option>{% endif %}
+    </select>
+  </label>
+  <label>Du<input type="date" name="du" value="{{ values.du }}"></label>
+  <label>Au<input type="date" name="au" value="{{ values.au }}"></label>
+  <label>Page contenant<input type="search" name="q" value="{{ values.q }}" placeholder="/fr/…"></label>
+  {% if values.page %}<input type="hidden" name="page" value="{{ values.page }}">{% endif %}
+  {% if values.pays %}<input type="hidden" name="pays" value="{{ values.pays }}">{% endif %}
+  {% if values.source %}<input type="hidden" name="source" value="{{ values.source }}">{% endif %}
+  {% if values.ip %}<input type="hidden" name="ip" value="{{ values.ip }}">{% endif %}
+  {% if values.session %}<input type="hidden" name="session" value="{{ values.session }}">{% endif %}
+  <div class="g-journal-buttons">
+    <button class="btn btn-blue" type="submit">Filtrer</button>
+    {% if filtering %}<a class="btn btn-ghost" href="{% url 'stats' %}">Tout effacer</a>{% endif %}
+  </div>
+</form>
+
+{% if values.page or values.pays or values.source or values.ip or values.session %}
+<p class="g-journal-scope">
+  {% if values.session %}Session <strong>{{ values.session }}</strong> · {% endif %}
+  {% if values.ip %}Réseau <strong>{{ values.ip }}</strong>{% if ip_country %} ({{ ip_country }}){% endif %} · {% endif %}
+  {% if values.page %}Page <strong>{{ values.page }}</strong> · {% endif %}
+  {% if values.pays %}Pays : <strong>{{ country_name }}</strong> · {% endif %}
+  {% if values.source %}Provenance : <strong>{{ source_name }}</strong> · {% endif %}
+  <a href="{% url 'stats' %}?periode={{ values.periode }}&amp;du={{ values.du }}&amp;au={{ values.au }}&amp;q={{ values.q|urlencode }}">retirer</a>
+</p>
+{% endif %}
+
+{% if not geo_ready %}
+<p class="g-panel g-stats-notice">La base des pays (DB-IP) n'est pas encore installée : {% if geo_downloading %}son téléchargement vient de démarrer{% else %}son téléchargement est en cours ou a échoué il y a moins d'une heure{% endif %}. Rechargez la page dans une minute : les pays des visites déjà notées seront recalculés.</p>
+{% endif %}
+
+{% if journey %}
+<section class="g-panel g-stats-journey">
+  <header><h2>Parcours de la session</h2><span class="g-muted">{{ journey.steps|length }} page{{ journey.steps|length|pluralize }} · {{ journey.total|duration }}</span></header>
+  <p class="g-stats-journey-meta">
+    {{ journey.start|date:"l j F Y, H:i" }} ·
+    <a href="{% url 'stats' %}?ip={{ journey.ip }}" title="Toute l'activité de ce réseau">{{ journey.ip }}</a>{% if journey.country %} ({{ journey.country }}){% endif %} ·
+    <span title="{{ journey.agent }}">{{ journey.device }} · {{ journey.browser }}</span> ·
+    arrivée {% if journey.referer %}depuis <a href="{{ journey.referer }}" rel="noopener noreferrer">{{ journey.source_label }}</a>{% else %}directe{% endif %}
+  </p>
+  <ol class="g-stats-steps">
+    {% for step in journey.steps %}
+    <li>
+      <span class="g-nowrap g-muted">{{ step.time|date:"H:i:s" }}</span>
+      <a class="g-stats-path" href="{{ step.path }}">{{ step.path }}</a>
+      <span class="g-num">{% if step.duration is not None %}{{ step.duration|duration }}{% if not step.measured %} <span class="g-muted" title="Estimé d'après l'heure de la page suivante">(estimé)</span>{% endif %}{% else %}<span class="g-muted" title="Page quittée sans envoyer de durée">–</span>{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<div class="g-stats-kpis">
+  <div class="g-panel"><span class="g-stats-label">Pages vues</span><strong>{{ totals.views }}</strong></div>
+  <div class="g-panel"><span class="g-stats-label">Visiteurs (réseaux distincts)</span><strong>{{ totals.visitors }}</strong></div>
+  <div class="g-panel"><span class="g-stats-label">Sessions</span><strong>{{ session_summary.count }}</strong></div>
+  <div class="g-panel"><span class="g-stats-label">Durée moyenne d'une session</span><strong>{{ session_summary.duration|duration }}</strong></div>
+  <div class="g-panel"><span class="g-stats-label">Temps moyen par page</span><strong>{{ totals.time|duration }}</strong></div>
+  <div class="g-panel"><span class="g-stats-label">Pages par session</span><strong>{{ session_summary.pages|default:"–" }}</strong></div>
+  <div class="g-panel"><span class="g-stats-label">Sessions d'une seule page</span><strong>{% if session_summary.bounce is not None %}{{ session_summary.bounce }} %{% else %}–{% endif %}</strong></div>
+  <div class="g-panel"><span class="g-stats-label">Arrivées depuis un autre site</span><strong>{{ external }}</strong></div>
+</div>
+
+<section class="g-panel" data-chart="series">
+  <header><h2>Évolution</h2></header>
+  <div class="g-stats-chart-area"><p class="g-muted">Les graphiques ont besoin de JavaScript.</p></div>
+</section>
+
+<section class="g-panel" data-chart="heat">
+  <header><h2>Quand ?</h2></header>
+  <div class="g-stats-chart-area"></div>
+</section>
+
+<div class="g-cols">
+  <section class="g-panel" data-rank="pages">
+    <header><h2>Pages</h2></header>
+    {% if ranks.pages %}
+    <div class="g-stats-table-wrap">
+    <table class="g-table g-stats-table">
+      <thead><tr><th>Page</th><th class="g-num">Vues</th><th class="g-num">Visiteurs</th><th class="g-num">Temps moyen</th></tr></thead>
+      <tbody>{% for row in ranks.pages %}
+        <tr><td class="g-stats-path"><a href="{{ row.href }}" title="Filtrer sur cette page">{{ row.label }}</a> <a class="g-journal-link" href="{{ row.open }}" title="Ouvrir la page">↗<span class="sr">Ouvrir</span></a></td><td class="g-num">{{ row.views }}</td><td class="g-num">{{ row.visitors }}</td><td class="g-num">{{ row.time|duration }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    </div>
+    {% else %}<p class="g-empty">Aucune visite.</p>{% endif %}
+  </section>
+
+  <section class="g-panel" data-rank="sources">
+    <header><h2>Provenance</h2></header>
+    {% if ranks.sources %}
+    <div class="g-stats-table-wrap">
+    <table class="g-table g-stats-table">
+      <thead><tr><th>Site d'origine</th><th class="g-num">Vues</th><th class="g-num">Visiteurs</th><th class="g-num">Temps moyen</th></tr></thead>
+      <tbody>{% for row in ranks.sources %}
+        <tr><td><a href="{{ row.href }}">{{ row.label }}</a>{% if row.detail %} <span class="g-muted">{{ row.detail }}</span>{% endif %}</td><td class="g-num">{{ row.views }}</td><td class="g-num">{{ row.visitors }}</td><td class="g-num">{{ row.time|duration }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    </div>
+    <p class="g-muted g-stats-note">WhatsApp et les applis transmettent rarement leur provenance : ces visites comptent en accès direct.</p>
+    {% else %}<p class="g-empty">Aucune visite.</p>{% endif %}
+  </section>
+
+  <section class="g-panel" data-rank="countries">
+    <header><h2>Pays</h2></header>
+    {% if ranks.countries %}
+    <div class="g-stats-table-wrap">
+    <table class="g-table g-stats-table">
+      <thead><tr><th>Pays</th><th class="g-num">Vues</th><th class="g-num">Visiteurs</th><th class="g-num">Temps moyen</th></tr></thead>
+      <tbody>{% for row in ranks.countries %}
+        <tr><td><a href="{{ row.href }}">{{ row.label }}</a></td><td class="g-num">{{ row.views }}</td><td class="g-num">{{ row.visitors }}</td><td class="g-num">{{ row.time|duration }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    </div>
+    {% else %}<p class="g-empty">Aucune visite.</p>{% endif %}
+    <p class="g-muted g-stats-note">Pays d'après <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a> (CC BY 4.0){% if geo_ready %}, base du {{ geo_date|date:"j F Y" }}{% endif %}.{% if geo_unknown %} {{ geo_unknown }} réseau{{ geo_unknown|pluralize:"x" }} sans pays connu (réseau local, ou base absente au moment de la visite).{% endif %}</p>
+  </section>
+
+
+  <section class="g-panel" data-rank="devices">
+    <header><h2>Appareils</h2></header>
+    <div class="g-stats-table-wrap">
+    <table class="g-table g-stats-table">
+      <thead><tr><th>Appareil</th><th class="g-num">Vues</th><th class="g-num">Visiteurs</th><th class="g-num">Temps moyen</th></tr></thead>
+      <tbody>{% for row in ranks.devices %}<tr><td>{{ row.label }}</td><td class="g-num">{{ row.views }}</td><td class="g-num">{{ row.visitors }}</td><td class="g-num">{{ row.time|duration }}</td></tr>{% empty %}<tr><td colspan="4" class="g-empty">Aucune visite.</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="g-panel" data-rank="browsers">
+    <header><h2>Navigateurs</h2></header>
+    <div class="g-stats-table-wrap">
+    <table class="g-table g-stats-table">
+      <thead><tr><th>Navigateur</th><th class="g-num">Vues</th><th class="g-num">Visiteurs</th><th class="g-num">Temps moyen</th></tr></thead>
+      <tbody>{% for row in ranks.browsers %}<tr><td>{{ row.label }}</td><td class="g-num">{{ row.views }}</td><td class="g-num">{{ row.visitors }}</td><td class="g-num">{{ row.time|duration }}</td></tr>{% empty %}<tr><td colspan="4" class="g-empty">Aucune visite.</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="g-panel" data-rank="languages">
+    <header><h2>Version du site</h2></header>
+    <div class="g-stats-table-wrap">
+    <table class="g-table g-stats-table">
+      <thead><tr><th>Langue</th><th class="g-num">Vues</th><th class="g-num">Visiteurs</th><th class="g-num">Temps moyen</th></tr></thead>
+      <tbody>{% for row in ranks.languages %}<tr><td>{{ row.label }}</td><td class="g-num">{{ row.views }}</td><td class="g-num">{{ row.visitors }}</td><td class="g-num">{{ row.time|duration }}</td></tr>{% empty %}<tr><td colspan="4" class="g-empty">Aucune visite.</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="g-panel">
+    <header><h2>Pages introuvables (404)</h2></header>
+    {% if not_found %}
+    <table class="g-table g-stats-table">
+      <thead><tr><th>Adresse demandée</th><th class="g-num">Fois</th></tr></thead>
+      <tbody>{% for row in not_found %}<tr><td class="g-stats-path">{{ row.path }}</td><td class="g-num">{{ row.n }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="g-muted g-stats-note">Pages introuvables affichées par un vrai navigateur : liens cassés, à corriger si une adresse revient souvent.</p>
+    {% else %}<p class="g-empty">Aucune.</p>{% endif %}
+  </section>
+</div>
+
+<section class="g-panel" data-chart="sessions">
+  <header><h2>Sessions</h2><span class="g-muted">{{ session_summary.count }} au total</span></header>
+  <div class="g-stats-chart-area"></div>
+  {% if session_rows %}
+  <div class="g-journal-wrap">
+  <table class="g-table g-journal g-stats-wide">
+    <thead><tr><th>Début</th><th class="g-num">Pages</th><th class="g-num">Durée</th><th>Entrée → sortie</th><th>Provenance</th><th>Pays</th><th>Appareil</th><th>Réseau</th><th></th></tr></thead>
+    <tbody>{% for s in session_rows %}
+      <tr>
+        <td class="g-nowrap">{{ s.start|date:"d/m/Y H:i" }}</td>
+        <td class="g-num">{{ s.pages }}</td>
+        <td class="g-num">{{ s.duration|duration }}</td>
+        <td class="g-stats-path">{{ s.entry }}{% if s.exit != s.entry %} → {{ s.exit }}{% endif %}</td>
+        <td>{% if s.source %}{{ s.source_label }}{% else %}<span class="g-muted">direct</span>{% endif %}</td>
+        <td>{{ s.country|default:"?" }}</td>
+        <td class="g-nowrap">{{ s.device }} · {{ s.browser }}</td>
+        <td class="g-nowrap"><a href="?ip={{ s.ip }}" title="Toute l'activité de ce réseau">{{ s.ip }}</a></td>
+        <td><a href="{{ s.href }}">Parcours</a></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table>
+  </div>
+  {% if session_page.has_other_pages %}
+  <p class="g-journal-pages">
+    {% if session_page.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}sp={{ session_page.previous_page_number }}">← Plus récentes</a>{% endif %}
+    <span class="g-muted">Page {{ session_page.number }} sur {{ session_page.paginator.num_pages }}</span>
+    {% if session_page.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}sp={{ session_page.next_page_number }}">Plus anciennes →</a>{% endif %}
+  </p>
+  {% endif %}
+  {% else %}<p class="g-empty">Aucune session.</p>{% endif %}
+</section>
+
+<section class="g-panel">
+  <header><h2>Dernières pages vues</h2><span class="g-muted">{{ page.paginator.count }} au total</span></header>
+  {% if page.object_list %}
+  <div class="g-journal-wrap">
+  <table class="g-table g-journal g-stats-wide">
+    <thead><tr><th>Date</th><th>Page</th><th class="g-num">Temps</th><th>Pays</th><th>Provenance</th><th>Appareil</th><th>Réseau</th><th>Session</th></tr></thead>
+    <tbody>
+      {% for v in page %}
+      <tr>
+        <td class="g-nowrap">{{ v.time|date:"d/m/Y H:i:s" }}</td>
+        <td class="g-stats-path"><a href="?{{ query }}&amp;page={{ v.path|urlencode }}">{{ v.path|truncatechars:60 }}</a></td>
+        <td class="g-num">{% if v.duration is not None %}{{ v.duration|duration }}{% else %}<span class="g-muted">–</span>{% endif %}</td>
+        <td>{{ v.country_name|default:"?" }}</td>
+        <td>{% if v.source %}<a href="{{ v.referer }}" rel="noopener noreferrer" title="{{ v.referer }}">{{ v.source_label }}</a>{% else %}<span class="g-muted">direct</span>{% endif %}</td>
+        <td class="g-nowrap" title="{{ v.user_agent }}">{{ v.device }} · {{ v.browser_name }}</td>
+        <td class="g-nowrap"><a href="?ip={{ v.ip }}" title="Toute l'activité de ce réseau">{{ v.ip }}</a></td>
+        <td><a href="?session={{ v.session }}" title="Parcours de cette session">{{ v.session|slice:":6" }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if page.has_other_pages %}
+  <p class="g-journal-pages">
+    {% if page.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}p={{ page.previous_page_number }}">← Plus récentes</a>{% endif %}
+    <span class="g-muted">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}p={{ page.next_page_number }}">Plus anciennes →</a>{% endif %}
+  </p>
+  {% endif %}
+  {% else %}
+  <p class="g-empty">Aucune visite{% if filtering %} pour ces filtres{% endif %}.</p>
+  {% endif %}
+</section>
+
+{{ data|json_script:"stats-data" }}
+<script src="{% static 'stats/stats.js' %}" defer></script>
+</div>
+{% endblock %}

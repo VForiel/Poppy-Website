@@ -1,0 +1,106 @@
+/* Page Statistiques (/gestion/statistiques/), reprise de celle de l'AJC06 : couleurs de l'admin Django (clair et sombre). */
+:root {
+    --st-card: var(--body-bg);
+    --st-paper: var(--darkened-bg);
+    --st-line: var(--hairline-color);
+    --st-ink: var(--body-fg);
+    --st-ink-2: var(--body-quiet-color);
+    --st-accent: var(--secondary);
+    --st-accent-soft: var(--selected-bg);
+    --st-radius: 8px;
+}
+
+.g-stats { font-size: .9375rem; line-height: 1.45; }
+.g-stats h1 { font-size: 1.75rem; margin: 0 0 6px; }
+.g-stats h2 { font-size: 1.0625rem; margin: 0; padding: 0; background: none; color: var(--st-ink); text-transform: none; letter-spacing: 0; font-weight: 600; }
+.g-stats a { color: var(--link-fg); }
+.g-stats .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.g-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.g-head p { max-width: 90ch; margin: 0; }
+.g-head-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.g-muted { color: var(--st-ink-2); }
+.g-empty { color: var(--st-ink-2); padding: 8px 0; margin: 0; }
+.g-nowrap { white-space: nowrap; }
+.g-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.g-stats .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--st-line); background: var(--st-card); color: var(--st-ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.g-stats .btn:hover { background: var(--st-paper); }
+.g-stats .btn-blue { background: var(--button-bg); border-color: var(--button-bg); color: var(--button-fg); }
+.g-stats .btn-blue:hover { background: var(--button-hover-bg); }
+
+.g-panel { background: var(--st-card); border: 1px solid var(--st-line); border-radius: var(--st-radius); padding: 16px 18px; margin-bottom: 16px; }
+.g-panel > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.g-panel > header:has(.g-stats-controls) { flex-wrap: wrap; align-items: center; }
+.g-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
+.g-cols .g-panel { margin: 0; }
+@media (max-width: 1100px) { .g-cols { grid-template-columns: 1fr; } }
+
+.g-stats table.g-table { width: 100%; border-collapse: collapse; border: 0; }
+.g-stats .g-table th { text-align: left; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--st-ink-2); padding: 8px 10px; border-bottom: 1px solid var(--st-line); background: none; font-weight: 600; }
+.g-stats .g-table td { padding: 8px 10px; border-bottom: 1px solid var(--st-line); vertical-align: middle; font-size: .875rem; }
+.g-stats .g-table tr:last-child td { border-bottom: 0; }
+.g-stats .g-table td a { color: var(--st-ink); text-decoration: none; }
+.g-stats .g-table td a:hover { text-decoration: underline; }
+
+.g-journal-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px 14px; align-items: end; }
+.g-journal-filters label { display: grid; gap: 4px; font-size: .8125rem; font-weight: 700; color: var(--st-ink-2); }
+.g-journal-filters input, .g-journal-filters select { box-sizing: border-box; min-height: 38px; padding: 0 10px; border: 1px solid var(--st-line); border-radius: var(--st-radius); background: var(--st-paper); color: var(--st-ink); font: inherit; font-weight: 400; width: 100%; }
+.g-journal-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.g-journal-scope { margin: 0 0 12px; }
+.g-journal-wrap { overflow-x: auto; position: relative; }
+.g-journal td { vertical-align: top; }
+.g-journal-link { color: var(--st-ink-2) !important; }
+.g-journal-pages { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 12px 0 0; }
+
+.g-stats-notice { display: flex; gap: 8px; align-items: center; }
+.g-stats-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+.g-stats-kpis .g-panel { margin: 0; display: grid; gap: 4px; align-content: start; }
+.g-stats-kpis strong { font-size: 1.625rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.g-stats-label { font-size: .8125rem; font-weight: 700; color: var(--st-ink-2); }
+@media (max-width: 800px) { .g-stats-kpis { grid-template-columns: 1fr 1fr; gap: 10px; } }
+
+.g-stats-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+.g-stats-controls select { min-height: 30px; padding: 0 8px; border: 1px solid var(--st-line); border-radius: var(--st-radius); background: var(--st-paper); color: var(--st-ink); font: inherit; font-size: .8125rem; }
+.g-stats-seg { display: inline-flex; border: 1px solid var(--st-line); border-radius: var(--st-radius); overflow: hidden; }
+.g-stats-seg button { border: 0; border-radius: 0; background: var(--st-paper); color: var(--st-ink-2); font: inherit; font-size: .8125rem; font-weight: 600; padding: 5px 10px; margin: 0; cursor: pointer; }
+.g-stats-seg button + button { border-left: 1px solid var(--st-line); }
+.g-stats-seg button[aria-pressed="true"] { background: var(--st-accent-soft); color: var(--st-ink); }
+.g-stats-seg button:focus-visible, .g-stats-controls select:focus-visible { outline: 2px solid var(--st-accent); outline-offset: -2px; }
+
+.g-stats-chart-area { margin-bottom: 8px; min-width: 0; }
+.g-stats-svg { display: block; width: 100%; height: auto; overflow: visible; color: var(--st-accent); }
+.g-stats-grid { stroke: var(--st-line); stroke-width: 1; stroke-dasharray: 2 3; }
+.g-stats-axis { stroke: var(--st-ink-2); stroke-width: 1; }
+.g-stats-tick { fill: var(--st-ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.g-stats-marks path, .g-stats-marks circle { fill: currentColor; }
+.g-stats-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.g-stats-hit { fill: transparent; }
+.g-stats-link { cursor: pointer; }
+.g-stats-mark:hover path, .g-stats-mark:hover circle { fill: var(--st-ink); }
+.g-stats-mark:hover .g-stats-hit { fill: var(--st-ink); fill-opacity: .05; }
+.g-stats-cell { fill: currentColor; }
+.g-stats-cell-empty { fill: var(--st-line); fill-opacity: .35; }
+.g-stats-cell:hover { stroke: var(--st-ink); stroke-width: 1.5; }
+
+.g-stats-bars { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 6px; }
+.g-stats-bars li { display: grid; grid-template-columns: minmax(0, 38%) 1fr auto; gap: 10px; align-items: center; font-size: .875rem; padding: 2px 0; list-style: none; }
+.g-stats-bars li:hover { background: var(--st-paper); }
+.g-stats-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--st-ink) !important; text-decoration: none; }
+a.g-stats-bar-label:hover { text-decoration: underline; }
+.g-stats-bar-track { height: 12px; border-radius: 0 4px 4px 0; }
+.g-stats-bar-fill { display: block; height: 100%; background: var(--st-accent); border-radius: 0 4px 4px 0; }
+
+.g-stats-tip { position: fixed; z-index: 50; pointer-events: none; display: grid; gap: 2px; max-width: 280px; padding: 8px 10px; background: var(--st-card); color: var(--st-ink); border: 1px solid var(--st-line); border-radius: var(--st-radius); font-size: .8125rem; box-shadow: 0 4px 14px rgb(0 0 0 / .12); }
+.g-stats-tip[hidden] { display: none; }
+.g-stats-tip span { color: var(--st-ink-2); font-variant-numeric: tabular-nums; }
+
+.g-stats-table-wrap { overflow-x: auto; }
+.g-stats-path { overflow-wrap: anywhere; }
+.g-stats-note { font-size: .8125rem; margin: 10px 0 0; }
+.g-stats-wide { min-width: 1000px; }
+.g-stats-wide td { white-space: nowrap; }
+.g-stats-wide td.g-stats-path { white-space: normal; min-width: 220px; }
+.g-stats-journey-meta { margin: 0 0 10px; }
+.g-stats-steps { margin: 0; padding: 0; list-style: none; }
+.g-stats-steps li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--st-line); list-style: none; }

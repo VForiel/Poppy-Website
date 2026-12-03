@@ -5,6 +5,7 @@ Le site public reste le site statique construit par Astro ; Django ne sert que l
 Tout ce qui dépend de l'instance se règle par variables d'environnement (voir .env.example).
 """
 import os
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -32,6 +33,7 @@ GITHUB_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "")
 GITHUB_DISPATCH_TOKEN = os.environ.get("GITHUB_DISPATCH_TOKEN", "")
 
 INSTALLED_APPS = [
+    "stats",  # avant l'admin : son gabarit admin/index.html ajoute le lien vers les statistiques
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -110,6 +112,12 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_PERMISSIONS = 0o644
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Statistiques de visite (app stats) : pages annoncées par le navigateur, IP tronquées, pays d'après la base
+# DB-IP Lite téléchargée à côté de la base de données, conservation un an.
+GEOIP_PATH = Path(os.environ.get("GEOIP_PATH", Path(DATABASES["default"]["NAME"]).parent / "dbip-country-lite.mmdb"))
+STATS_RETENTION_DAYS = 365
+STATS_GEOIP_AUTO_DOWNLOAD = not (len(sys.argv) > 1 and sys.argv[1] == "test")
 
 if not DEBUG:
     # TLS terminé par le reverse proxy Caddy de VPS1

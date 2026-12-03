@@ -1,0 +1,12 @@
+{% extends "admin/index.html" %}
+{% block content %}
+{% if perms.stats.view_visit %}
+<div class="module stats-entry">
+  <table>
+    <caption><a class="section" href="{% url 'stats' %}">Statistiques de visite</a></caption>
+    <tr><th scope="row"><a href="{% url 'stats' %}">Pages vues, sessions, provenance, pays</a></th><td></td><td></td></tr>
+  </table>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

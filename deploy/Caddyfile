@@ -1,7 +1,7 @@
 # Serveur du site dans le conteneur « poppy » (TLS et en-têtes de sécurité : reverse proxy de VPS1).
 {
 	admin off
-	# Aucun journal : ni visites ni adresses IP gardées (voir la page Confidentialité)
+	# Aucun journal du serveur : les seules visites notées sont celles annoncées par les pages à /vu/ (voir la page Confidentialité)
 	log {
 		output discard
 	}
@@ -19,7 +19,7 @@
 		-Server
 	}
 
-	@django path /gestion /gestion/* /api/content/*
+	@django path /gestion /gestion/* /api/content/* /vu/
 	handle @django {
 		reverse_proxy poppy-cms:8000
 	}

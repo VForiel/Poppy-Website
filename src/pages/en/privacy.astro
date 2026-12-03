@@ -5,7 +5,7 @@ import Section from "../../components/Section.astro";
 
 <PageLayout
     title="Privacy - Philippine Villard"
-    description="Privacy policy of Philippine Villard's website: no analytics, no cookies, no forms."
+    description="Privacy policy of Philippine Villard's website: cookie-free visit statistics with no third-party service, no forms."
     currentPath={Astro.url.pathname}
 >
     <Section>
@@ -14,8 +14,23 @@ import Section from "../../components/Section.astro";
 
             <h2>What this website collects</h2>
             <p>
-                Nothing. This website uses no cookies, no analytics and no forms, and loads nothing from other websites
-                (fonts and images included).
+                This website uses no cookies and no forms, and loads nothing from other websites (fonts and images
+                included). It only counts its visits, by itself, to know which pages are read.
+            </p>
+            <p>
+                When a page has been on screen for one second, your browser reports it to the server, then sends the
+                time spent on it when you leave. What is stored: the page, the date, the website you came from, your
+                browser (its user agent, which also tells the operating system and the type of device), your preferred
+                languages, and your truncated IP address (the last number is erased before anything is stored, which is
+                enough to work out the country but no longer to identify you). The country is worked out on the server
+                with the free <a href="https://db-ip.com">DB-IP</a> database, without sending your address to anyone.
+                The pages seen during one visit are linked together, without cookies, by a non-reversible fingerprint
+                of the truncated address and the browser. This data is only used to follow the website's audience, is
+                never shared and is deleted after one year.
+            </p>
+            <p>
+                If you would rather not be counted, turn on the "Do Not Track" or "Global Privacy Control" setting of
+                your browser, or disable JavaScript: nothing is sent then, and the website works the same way.
             </p>
             <p>
                 Two preferences may be saved in your own browser (local storage): the light or dark theme, and the
@@ -26,7 +41,8 @@ import Section from "../../components/Section.astro";
             <h2>Hosting</h2>
             <p>
                 The website is served by a server rented and administered by Vincent Foriel at OVHcloud. Like any web server, it receives the IP address
-                of visitors to deliver the pages, but it keeps no log of visits. The only cookies set by the server
+                of visitors to deliver the pages, but it keeps no log of them (apart from the statistics described
+                above). The only cookies set by the server
                 belong to the administration area, used only to manage the content of the website.
             </p>
 

@@ -5,7 +5,7 @@ import Section from "../../components/Section.astro";
 
 <PageLayout
     title="Confidentialité - Philippine Villard"
-    description="Politique de confidentialité du site de Philippine Villard : aucune mesure d'audience, aucun cookie, aucun formulaire."
+    description="Politique de confidentialité du site de Philippine Villard : statistiques de visite sans cookie et sans service extérieur, aucun formulaire."
     currentPath={Astro.url.pathname}
 >
     <Section>
@@ -14,8 +14,25 @@ import Section from "../../components/Section.astro";
 
             <h2>Ce que ce site collecte</h2>
             <p>
-                Rien. Ce site n'utilise ni cookie, ni mesure d'audience, ni formulaire, et ne charge aucune ressource
-                depuis un autre site (polices et images comprises).
+                Ce site n'utilise ni cookie, ni formulaire, et ne charge aucune ressource depuis un autre site
+                (polices et images comprises). Il compte seulement ses visites, lui-même, pour savoir quelles pages
+                sont lues.
+            </p>
+            <p>
+                Quand une page reste affichée une seconde, votre navigateur l'annonce au serveur, puis envoie le temps
+                passé dessus quand vous la quittez. Sont enregistrés : la page, la date, le site d'où vous venez, votre
+                navigateur (son identifiant, qui indique aussi le système et le type d'appareil), vos langues préférées,
+                et votre adresse IP tronquée (le dernier nombre est effacé avant tout enregistrement, ce qui suffit à
+                déduire le pays mais plus à vous désigner). Le pays est déduit sur place, avec la base libre
+                <a href="https://db-ip.com">DB-IP</a>, sans envoyer votre adresse à personne. Les pages vues d'une même
+                visite sont reliées entre elles, sans cookie, par une empreinte non réversible de l'adresse tronquée et
+                du navigateur. Ces données ne servent qu'à suivre la fréquentation du site, ne sont jamais transmises
+                et sont effacées au bout d'un an.
+            </p>
+            <p>
+                Si vous préférez ne pas être compté, activez le réglage « Ne pas suivre » (Do Not Track) ou « Global
+                Privacy Control » de votre navigateur, ou désactivez JavaScript : rien n'est alors envoyé, et le site
+                fonctionne de la même façon.
             </p>
             <p>
                 Deux préférences peuvent être enregistrées dans votre propre navigateur (stockage local) : le thème
@@ -26,7 +43,8 @@ import Section from "../../components/Section.astro";
             <h2>Hébergement</h2>
             <p>
                 Le site est servi par un serveur loué et administré par Vincent Foriel chez OVHcloud. Comme tout serveur web, il reçoit l'adresse IP
-                des visiteurs pour afficher les pages, mais il ne garde aucun journal des visites. Les seuls cookies du
+                des visiteurs pour afficher les pages, mais il n'en garde aucun journal (en dehors des statistiques
+                décrites plus haut). Les seuls cookies du
                 serveur sont ceux de l'espace d'administration, réservé à la gestion du contenu du site.
             </p>
 
